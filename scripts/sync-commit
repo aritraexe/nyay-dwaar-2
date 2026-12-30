@@ -1,0 +1,53 @@
+#!/bin/sh
+# Nyay Dwaar: opt-in, one-way Git sync of committed changes.
+# After the initial push, install with: sh scripts/sync-commit --install
+# Pause with: git config --local nyay.syncEnabled false
+# Retry a failed push with: sh scripts/sync-commit
+set -eu
+export GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
+
+pause() {
+    printf 'Nyay Dwaar: GitHub sync paused (%s). Local commits are preserved.\n' "$1" >&2
+    exit 1
+}
+
+install=false
+if test "${1:-}" = --install; then
+    install=true
+elif test "$(git config --local --get nyay.syncEnabled || :)" != true; then
+    exit 0
+fi
+branch=$(git symbolic-ref --quiet --short HEAD || :)
+if test "$branch" != main; then
+    if test "$install" = true; then pause "install from main"; fi
+    exit 0
+fi
+git_dir=$(git rev-parse --absolute-git-dir)
+if test -d "$git_dir/rebase-merge" || test -d "$git_dir/rebase-apply"; then
+    exit 0
+fi
+repo=aritraexe/nyay-dwaar-2
+target="https://github.com/$repo.git"
+test "$(git remote get-url --push --all origin)" = "$target" || pause "wrong push destination"
+test "$(git remote get-url origin)" = "$target" || pause "wrong fetch destination"
+test "$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || :)" = origin/main || pause "main must track origin/main"
+id=$(gh api --hostname github.com "repos/$repo" --jq 'select(.permissions.push == true and .archived == false) | .id') || pause "GitHub unavailable"
+test "$id" = 1517744377 || pause "repository identity or access changed"
+if test "$install" = true; then
+    if git config --get core.hooksPath >/dev/null; then pause "custom hook directory in use"; fi
+    hook=$(git rev-parse --git-path hooks/post-commit)
+    test ! -e "$hook" && test ! -L "$hook" || pause "preserving existing post-commit hook"
+    test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || pause "finish the initial push first"
+    mkdir -p "$(dirname "$hook")"
+    install -m 0755 "$0" "$hook"
+    git config --local nyay.syncEnabled true
+    printf 'Enabled GitHub sync for future commits to main in this checkout.\n'
+    exit 0
+fi
+git merge-base --is-ancestor origin/main HEAD || pause "history diverged"
+# Check all outgoing commits. Never stage files or automatically resolve conflicts.
+files=$(git log --format= -m --name-only origin/main..HEAD) || pause "cannot check outgoing changes"
+if printf '%s\n' "$files" | sed -E '/(^|\/)\.env\.example$/d' | grep -Eiq '(^|/)(\.env(\.|$)|Preview-access\.txt$|(private|mail|uploads|media|var|staticfiles)/|(credentials|secrets)\.json$)|\.(key|pem|p12|pfx|dump|sql(\.gz)?|sqlite3?(-.+)?|db|log)$'; then
+    pause "sensitive or generated file in outgoing history"
+fi
+git push --no-follow-tags origin HEAD:refs/heads/main || pause "push rejected or offline"
