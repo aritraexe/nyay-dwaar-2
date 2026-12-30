@@ -12,6 +12,7 @@ VAR = Path(os.getenv("STATE_DIR", BASE_DIR / "var"))
 VAR.mkdir(exist_ok=True, parents=True)
 PRODUCTION = os.getenv("ENVIRONMENT", "preview") == "production"
 DEBUG = False
+VERCEL_HOSTS = []
 if PRODUCTION:
     SECRET_KEY = os.environ["SECRET_KEY"]
     ORIGIN = os.environ["SITE_ORIGIN"].rstrip("/")
@@ -32,15 +33,37 @@ else:
     except FileExistsError:
         pass
     SECRET_KEY = key.read_text()
-    ORIGIN = (
-        "https://" + os.environ["CODEX_PREVIEW_HOST"]
-        if os.getenv("CODEX_PREVIEW_HOST")
-        else "http://localhost:3000"
+    VERCEL_ORIGIN = (
+        os.getenv("VERCEL_PROJECT_PRODUCTION_URL") or os.getenv("VERCEL_URL")
     )
-ALLOWED_HOSTS = [urlsplit(ORIGIN).hostname] + (
-    [] if PRODUCTION else ["localhost", "127.0.0.1", "[::1]", "testserver"]
+    if os.getenv("CODEX_PREVIEW_HOST"):
+        ORIGIN = "https://" + os.environ["CODEX_PREVIEW_HOST"]
+    elif VERCEL_ORIGIN:
+        ORIGIN = "https://" + VERCEL_ORIGIN
+    else:
+        ORIGIN = "http://localhost:3000"
+    VERCEL_HOSTS = [
+        urlsplit("//" + host).hostname
+        for host in (
+            os.getenv("VERCEL_URL"),
+            os.getenv("VERCEL_PROJECT_PRODUCTION_URL"),
+        )
+        if host
+    ]
+ALLOWED_HOSTS = [urlsplit(ORIGIN).hostname]
+if not PRODUCTION:
+    ALLOWED_HOSTS.extend(VERCEL_HOSTS)
+    ALLOWED_HOSTS.extend(["localhost", "127.0.0.1", "[::1]", "testserver"])
+ALLOWED_HOSTS = list(dict.fromkeys(ALLOWED_HOSTS))
+CSRF_TRUSTED_ORIGINS = [ORIGIN] + (
+    []
+    if PRODUCTION
+    else [
+        f"https://{host}"
+        for host in VERCEL_HOSTS
+        if f"https://{host}" != ORIGIN
+    ]
 )
-CSRF_TRUSTED_ORIGINS = [ORIGIN]
 INSTALLED_APPS = [
     "desk.apps.ConsoleConfig",
     "django.contrib.auth",

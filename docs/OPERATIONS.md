@@ -6,6 +6,8 @@ Use a Linux Python 3.12 service with a supported patched PostgreSQL release, per
 
 Use a separate database, credentials, storage and mail environment for each installation. Never promote the preview database, generated preview account, browser test data, sandbox checkout IDs or email queue. Serve static files through WhiteNoise. Do not mount STATE_DIR, its private documents or the source tree under a public URL. Serve /images/ through Django to enforce publication. Use a service account with read-only source access and write access to state. Apply TLS and encryption at rest to database traffic, backups and volumes. Run migrations with a separate schema owner when possible.
 
+Vercel preview deployments use the platform-provided `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` for host and origin validation. Production continues to require the explicit `SITE_ORIGIN` setting.
+
 ## Environment
 
 Provide the keys in .env.example through the hosting secret store. Do not commit an environment file. The application reads process variables.
