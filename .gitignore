@@ -9,23 +9,3 @@ staticfiles/
 *.log
 node_modules/
 .ruff_cache/
-
-# Keep local configuration, credentials, backups and uploads out of Git.
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-*.dump
-*.sql
-*.sql.gz
-*.sqlite
-*.db
-credentials.json
-secrets.json
-Preview-access.txt
-private/
-uploads/
-media/
-mail/

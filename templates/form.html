@@ -1,0 +1,9 @@
+{% load ui %}<form class="paper" method="post" {% if applying %}enctype="multipart/form-data"{% endif %}>{% csrf_token %}
+{% if booking_form %}<input type="hidden" name="reserve" value="1">{% endif %}
+{% if form.errors %}<div role="alert" class="errors" tabindex="-1">{{ form.non_field_errors }}{% tr "Please check the highlighted fields." %}</div>{% endif %}
+{% for field in form %}<div class="field {{ field.name }}{% if field.errors %} invalid{% endif %}">
+{% if field.name == 'consent' %}<label>{{ field }} <span>{{ field.label }} <a href="{{ root }}privacy/" target="_blank">{% tr "Privacy policy" %}</a></span></label>
+{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{% endif %}{{ field.errors }}</div>{% endfor %}
+{% if booking_form %}<div class="fees">{% if cfg.fee %}₹{{ cfg.fee }} · {{ cfg.refund_terms }}<br>{% endif %}Changes and cancellations close {{ cfg.cancel_hours }} hours before the appointment.</div>{% endif %}
+<button class="btn">{% if booking_form %}{% if cfg.fee %}{% tr "Continue to payment" %}{% else %}{% tr "Confirm booking" %}{% endif %}{% else %}{% tr "Submit" %}{% endif %} {% icon "arrow-right" %}</button>
+</form>

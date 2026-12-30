@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}<div class="wrap section receipt">
+{% icon "circle-check" %}<h1>{% tr "Request received" %}</h1><h2>{{ reference }}</h2><p>{% tr "Keep this reference for follow-up." %}</p>
+{% if preview %}<p>Preview record only. No email has been sent.</p>{% endif %}
+<a class="btn" href="{{ root }}">{% tr "Return home" %} {% icon "arrow-right" %}</a></div>{% endblock %}

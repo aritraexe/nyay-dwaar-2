@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}{% load i18n static %}
+{% block bodyclass %}dashboard{% endblock %}
+{% block nav-sidebar %}{% endblock %}{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="summaryline"><div><small>{% now "l, j F Y" %}{% if preview %} · Preview{% endif %}</small><h1>Practice overview</h1></div>
+<nav>{% if perms.desk.view_slot %}<a class="button" href="calendar/">Calendar</a>{% endif %}
+{% if perms.desk.view_enquiry or perms.desk.view_appointment or perms.desk.view_application or perms.desk.view_metric %}<a class="button" href="reports/">Reports</a>{% endif %}
+{% if user.is_superuser %}<a class="button" href="invite/">Invite staff</a>{% endif %}</nav></div>
+<div class="metrics">{% for label,total,url in cards %}<a href="{{ url }}"><span>{{ label }} ↗</span><strong>{{ total }}</strong></a>{% endfor %}</div>
+<div class="workspace"><div>
+{% if perms.desk.view_appointment or perms.desk.view_enquiry %}<section class="panel">
+{% if perms.desk.view_appointment %}<h2>Next appointments</h2>{% for a in next %}<a class="row" href="desk/appointment/{{ a.pk }}/change/">{{ a.slot }} <b>{{ a.reference }}</b></a>{% empty %}<p>No upcoming appointments.</p>{% endfor %}{% endif %}
+{% if perms.desk.view_enquiry %}<h2>Active enquiries</h2>{% for s in stages %}<p>{{ s.stage__name }} · {{ s.n }}</p>{% empty %}<p>Your queue is clear.</p>{% endfor %}{% endif %}
+</section>{% endif %}
+{% for app in app_list %}{% if app.app_label == 'desk' %}<section class="panel"><h2>Manage the practice</h2>
+<div class="modelgrid">{% for model in app.models %}<a href="{{ model.admin_url }}">{{ model.name|capfirst }} <span>↗</span></a>{% endfor %}</div></section>{% endif %}{% endfor %}
+</div><div>
+{% if perms.desk.view_settings %}<section class="panel setup"><h2>Release checklist</h2>
+<p>{% if missing %}Business details awaiting confirmation{% else %}Business profile complete. Verify content and release settings.{% endif %}</p>
+<ul>{% for name in missing %}<li>{{ name|capfirst }}</li>{% endfor %}</ul>
+<a href="desk/settings/1/change/">Website settings →</a></section>
+<section class="panel"><h2>Notifications</h2>{% for n in inbox %}<p>{{ n.event }} · {{ n.reference }}</p>{% empty %}<p>No outstanding alerts.</p>{% endfor %}
+<h2>Payments</h2>{% for p in billing %}<p>{{ p.state }} · {{ p.n }}</p>{% empty %}<p>No transactions recorded.</p>{% endfor %}</section>{% endif %}
+<section class="panel"><h2>My recent activity</h2>{% for l in log %}<p>{{ l.action_time|date:"j M H:i" }} · {{ l.object_repr }}</p>{% empty %}<p>No recent activity.</p>{% endfor %}</section>
+</div></div>
+{% for app in app_list %}{% if app.app_label != 'desk' %}<section class="panel"><h2>{{ app.name }}</h2><div class="modelgrid">{% for model in app.models %}<a href="{{ model.admin_url }}">{{ model.name }} <span>↗</span></a>{% endfor %}</div></section>{% endif %}{% endfor %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% load static ui %}<!doctype html>
+<html lang="{{ lang }}" data-theme="{{ cfg.theme }}" data-palette="{{ cfg.palette }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if applying %}{% tr "Apply" %} · {% endif %}{% firstof entry.seo_title entry.title "Nyay Dwaar" %}{% if entry.slug == 'home' %} {{ entry.body }}{% endif %} | {{ cfg.brand }}</title>
+<meta name="description" content="{% firstof entry.description entry.summary cfg.brand %}">
+{% if private or preview or not cfg.indexing %}<meta name="robots" content="noindex,nofollow">{% endif %}
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">
+{% for code,url in alternates.items %}<link rel="alternate" hreflang="{{ code }}" href="{{ origin }}{{ url }}">{% endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ origin }}{{ versions.en }}">
+<meta property="og:title" content="{% firstof entry.seo_title entry.title %} | {{ cfg.brand }}">
+<meta property="og:description" content="{% firstof entry.description entry.summary %}">
+<meta property="og:type" content="{% if entry.kind == 'article' %}article{% else %}website{% endif %}">
+<meta property="og:url" content="{{ canonical }}"><meta property="og:image" content="{{ origin }}{% static 'court.webp' as default_image %}{% firstof entry.share|art cfg.share|art default_image %}">
+{% if cfg.structured_data %}<script type="application/ld+json">{{ schema|safe }}</script>{% endif %}{% endif %}
+<link rel="icon" href="{% static 'mark.svg' %}">
+<link rel="preload" as="font" crossorigin href="{% static 'fonts/newsreader-latin-wght-normal.woff2' %}">
+<link rel="stylesheet" href="{% static 'site.css' %}"><script src="{% static 'site.js' %}" defer></script>
+</head><body id="top">
+<a class="skip" href="#main">{% tr "Skip to content" %}</a>
+{% if editor_preview %}<div class="announcement">Editorial preview · {{ entry.get_status_display }}</div>{% endif %}
+{% if cfg.announcement %}<div class="announcement">{{ cfg.announcement }}</div>{% endif %}
+<header><div class="wrap bar">
+{% include 'brand.html' %}
+<nav class="mainnav" id="mainnav" aria-label="{% tr 'Menu' %}">
+{% for p in header %}<div class="navitem">
+<a {% if p.slug == active %}aria-current="page"{% endif %} href="{{ p.href }}">{{ p.nav }}</a>
+{% if p.slug == 'services' or p.slug == 'about' or p.slug == 'knowledge' %}
+<details class="drop"><summary aria-label="{{ p.nav }} {% tr 'Menu' %}">{% icon "chevron-down" %}</summary>
+<div class="fly"><a href="{{ p.href }}">{{ p.title }} {% icon "arrow-up-right" %}</a>
+{% if p.slug == 'services' %}{% for c in categories %}<a href="{{ c.href }}">{{ c.title }}</a>{% endfor %}
+{% elif p.slug == 'about' %}<a href="{{ root }}philosophy/">{{ pages.philosophy.title }}</a><a href="{{ root }}why/">{{ pages.why.title }}</a><a href="{{ root }}careers/">{{ pages.careers.title }}</a>
+{% else %}<a href="{{ root }}faq/">{{ pages.faq.title }}</a>{% endif %}</div></details>{% endif %}
+</div>{% endfor %}
+<a class="btn navmobile" href="{{ root }}consultation/">{% tr "Book consultation" %} {% icon "arrow-up-right" %}</a>
+</nav>
+<div class="utilities">
+<a href="{{ root }}search/" class="iconbtn searchopen" aria-label="{% tr 'Search' %}">{% icon "search" %}</a>
+<details class="drop language"><summary aria-label="{{ lang|upper }} · {% tr 'Language' %}">{% icon "globe" %} {{ lang|upper }} {% icon "chevron-down" %}</summary><div class="fly">
+{% for code,label in langs.items %}<a href="{{ versions|key:code }}" lang="{{ code }}">{{ label }}{% if code == lang %}{% icon "check" %}{% endif %}</a>{% endfor %}</div></details>
+<a class="btn appointment" href="{{ root }}consultation/">{% tr "Book consultation" %} {% icon "arrow-up-right" %}</a>
+<button aria-controls="mainnav" aria-expanded="false" aria-label="{% tr 'Menu' %}" class="iconbtn hamburger">{% icon "menu" %}{% icon "x" %}</button>
+</div></div></header>
+<main id="main">{% block content %}{% endblock %}</main>
+<footer><div class="wrap">
+<div class="footgrid"><div>{% include 'brand.html' %}<p>{% tr "General information only. For advice on your circumstances, consult a qualified professional." %}</p>
+<button class="theme">{% icon "moon" %} {% tr "Change theme" %}</button></div>
+<nav aria-label="{% tr 'Information' %}">{% for p in footer %}<a href="{{ p.href }}">{{ p.title }}</a>{% endfor %}</nav></div>
+<div class="footbase"><span>© {% now "Y" %} {{ cfg.brand }}{% if preview %} · Development preview{% endif %}</span><a href="#top">{% tr "Back to top" %} {% icon "arrow-up" %}</a></div>
+</div></footer>
+<dialog id="searchbox"><form action="{{ root }}search/" class="searchform"><label for="globalq">{% tr "Search Nyay Dwaar" %}</label><div class="fields"><input id="globalq" type="search" name="q" required maxlength="90" placeholder="{% tr 'Search' %}" autofocus><button class="btn">{% icon "search" %} {% tr "Search" %}</button></div></form>
+<button class="iconbtn close" aria-label="{% tr 'Close' %}">{% icon "x" %}</button></dialog>
+</body></html>

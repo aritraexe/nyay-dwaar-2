@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% load static %}
+{% block extrahead %}{{ block.super }}<link rel="icon" href="{% static "mark.svg" %}">{% endblock %}
+{% block title %}{{ title }} | Nyay Dwaar · Practice desk{% endblock %}
+{% block responsive %}<script defer src="{% static 'desk.js' %}"></script>{{ block.super }}<link rel="stylesheet" href="{% static 'desk.css' %}">{% endblock %}
+{% block branding %}<div id="site-name"><a href="/admin/"><img src="{% static 'mark.svg' %}" alt="">Nyay Dwaar</a><span>Practice desk</span></div>{% endblock %}

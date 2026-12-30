@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}<div class="wrap section receipt">
+<h1>{% tr "Manage appointment" %}</h1>
+<form method="post" class="paper access">{% csrf_token %}<input name="access" placeholder="Private booking key" aria-label="Private booking key" required><button class="btn">{% tr "Manage appointment" %}</button></form>
+{% if item %}<p class="kicker">{{ item.reference }}</p><h2>{% tr item.get_status_display %}</h2>
+<p>{{ item.service }}<br>{{ item.slot }}</p>
+{% if item.slot.mode == 'in_person' %}<p>{{ cfg.office }}</p>{% endif %}
+{% if preview %}<p>{% tr "Preview only. These times are for testing. No meeting will take place." %}</p>{% endif %}
+{% if problem %}<p class="errors">{{ problem }}</p>{% endif %}
+{% if item.fee %}<p>₹{{ item.fee }} · {{ item.payment.state }} · {{ cfg.refund_terms }}</p>{% endif %}
+{% if item.status == 'awaiting_payment' %}<form method="post">{% csrf_token %}<button class="btn" name="task" value="pay">{% tr "Continue to payment" %}</button> <a class="textlink" href="/manage/">{% tr "Check status" %}</a></form>{% endif %}
+{% if can_change %}
+<details><summary>{% tr "Reschedule" %}</summary>
+{% if slots %}<form method="post" class="paper">{% csrf_token %}<label for="slot">{% tr "Choose a new time" %}</label>
+<select name="slot" id="slot" required>{% for slot in slots %}<option value="{{ slot.pk }}">{{ slot }}</option>{% endfor %}</select><button name="task" value="move" class="btn">{% tr "Reschedule" %}</button></form>{% else %}<a href="{{ root }}contact/">{% tr "Contact us" %}</a>{% endif %}</details>
+<details><summary>{% tr "Cancel appointment" %}</summary><form method="post">{% csrf_token %}<button class="btn" name="task" value="cancel">{% tr "Cancel appointment" %}</button></form></details>
+{% endif %}<form method="post">{% csrf_token %}<button class="textlink" name="task" value="forget">{% tr "Close" %} {% icon "x" %}</button></form>{% endif %}
+</div>{% endblock %}

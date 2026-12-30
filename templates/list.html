@@ -1,0 +1,4 @@
+{% load ui %}<div class="results">{% for e in items %}
+<a class="result" href="{{ e.href }}">{% if e.image|art %}<img loading="lazy" src="{{ e.image|art }}" alt="{{ e.image.alt }}">{% else %}<span class="num">{{ forloop.counter|stringformat:"02d" }}</span>{% endif %}
+<div>{% if e.role %}<small>{{ e.role }}{% if e.location %} · {{ e.location }}{% endif %}{% if e.kind == "article" %} · {{ e.publish_at|date:"j M Y" }}{% endif %}</small>{% endif %}<h3>{{ e.title }}</h3>
+{% if not e.fallback %}<p>{{ e.summary }}</p>{% endif %}</div>{% icon "arrow-up-right" %}</a>{% endfor %}</div>

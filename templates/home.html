@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load static ui %}
+{% block content %}
+<section class="hero">
+<div class="court">{% if cfg.hero|art %}<img src="{{ cfg.hero|art }}" alt="{{ cfg.hero.alt }}" fetchpriority="high">{% else %}<picture><source media="(max-width: 680px)" srcset="{% static 'court-small.webp' %}"><source media="(max-width: 1200px)" srcset="{% static 'court-medium.webp' %}"><img src="{% static 'court.webp' %}" width="1774" height="887" alt="Illustration of the Supreme Court of India" fetchpriority="high"></picture>{% endif %}</div>
+<div class="wrap heroInner">
+<div class="intro"><div class="kicker"><b></b>{% tr "Legal services in India" %}</div>
+<h1>{{ entry.title }} <em>{{ entry.body }}</em></h1>
+<p>{{ entry.summary }}</p>
+<div class="actions"><a class="btn" href="{{ root }}services/">{% tr "Explore services" %} {% icon "arrow-right" %}</a><a class="btn outline" href="{{ root }}consultation/">{% icon "calendar-days" %} {% tr "Book a consultation" %}</a></div>
+</div>
+</div>
+</section>
+<nav class="quick" aria-label="{% tr 'Explore' %}"><div class="wrap">
+<a href="{{ root }}advocates/">{% icon "users-round" %}<span>{% tr "Find an advocate" %}</span>{% icon "arrow-up-right" %}</a>
+<a href="{{ root }}online/">{% icon "video" %}<span>{% tr "Online consultation" %}</span>{% icon "arrow-up-right" %}</a>
+<a href="{{ root }}knowledge/">{% icon "book-open-text" %}<span>{% tr "Legal guides" %}</span>{% icon "arrow-up-right" %}</a>
+<a href="{{ root }}faq/">{% icon "messages-square" %}<span>{% tr "Common questions" %}</span>{% icon "arrow-up-right" %}</a>
+</div></nav>
+{% for section in sections %}
+{% if section == 'services' %}<section class="wrap shelf">
+<div class="sectionhead"><div><div class="kicker"><b></b>{% tr "Practice areas" %}</div><h2>{% tr "Legal services" %}</h2></div>
+<a class="textlink" href="{{ root }}services/">{% tr "View all services" %} {% icon "arrow-right" %}</a></div>
+<div class="practice">{% for e in featured %}<a href="{{ e.href }}">{% icon e.category.tags|default:"scale" %}<h3>{{ e.title }}</h3>{% icon "arrow-up-right" %}</a>{% endfor %}</div></section>
+{% elif section == 'approach' and pages.philosophy %}<section class="approach"><div class="wrap"><div class="kicker"><b></b>{% tr "Our approach" %}</div>
+<div><h2>{{ pages.philosophy.summary }}</h2><a class="textlink" href="{{ pages.philosophy.href }}">{% tr "Read our philosophy" %} {% icon "arrow-right" %}</a></div></div></section>
+{% elif section == 'articles' and articles %}<section class="wrap shelf"><div class="sectionhead"><h2>{% tr "From the knowledge centre" %}</h2><a class="textlink" href="{{ root }}knowledge/">{% tr "View all guides" %} {% icon "arrow-right" %}</a></div>{% include 'list.html' with items=articles %}</section>
+{% endif %}{% endfor %}{% endblock %}

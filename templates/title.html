@@ -1,0 +1,9 @@
+{% load ui %}<section class="pagehead"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ root }}">{% tr "Home" %}</a>{% icon "chevron-right" %}
+{% if entry.kind != 'page' %}{% with parent=pages|key:active %}<a href="{{ parent.href }}">{{ parent.title }}</a>{% endwith %}{% icon "chevron-right" %}{% endif %}
+<span>{{ entry.title }}</span></nav>
+{% if topic %}<div class="kicker"><b></b>{{ topic.title }}</div>{% endif %}
+<h1>{% if applying %}{% tr "Apply" %} · {% endif %}{{ entry.title }}</h1>
+{% if entry.fallback %}<div class="muted">{% tr "English content shown while translation is under review." %}</div>{% endif %}
+<p {% if entry.fallback %}lang="en"{% endif %}>{{ entry.summary }}</p>
+</div></section>

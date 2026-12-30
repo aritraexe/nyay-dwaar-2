@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}{% include 'title.html' %}
+<div class="wrap section split">
+<div>
+{% if booking %}
+<h2>{% tr "Available appointments" %}</h2>
+{% if preview %}<p class="muted">{% tr "Preview only. These times are for testing. No meeting will take place." %}</p>{% endif %}
+{% if entry.slug != 'online' or people %}<form class="filters slim">
+{% if service %}<input type="hidden" name="service" value="{{ service.slug }}">{% endif %}
+{% if entry.slug != 'online' %}<select name="mode" aria-label="{% tr 'Any mode' %}"><option value="">{% tr "Any mode" %}</option><option value="online" {% if mode == 'online' %}selected{% endif %}>{% tr "Online" %}</option><option value="in_person" {% if mode == 'in_person' %}selected{% endif %}>{% tr "In person" %}</option></select>{% endif %}
+{% if people %}<select name="who" aria-label="{% tr 'Any advocate' %}"><option value="">{% tr "Any advocate" %}</option>{% for e in people %}<option value="{{ e.slug }}" {% if e.slug == who %}selected{% endif %}>{{ e.title }}</option>{% endfor %}</select>{% endif %}
+<button class="btn outline">{% tr "Filter" %}</button></form>{% endif %}
+{% if times or reserve.errors %}{% include "form.html" with form=reserve booking_form=True %}{% else %}<p>{% tr "No times are currently available. Send a request below." %}</p>{% endif %}
+<details class="request" {% if not times or form.errors %}open{% endif %}><summary>{% tr "Request another time" %}</summary>
+{% elif applying %}<h2>{% tr "Apply now" %}</h2><p>PDF · 4 MB per file · 40 pages maximum</p>
+{% else %}<h2>{% tr "Send an enquiry" %}</h2>{% endif %}
+<p class="muted">{% tr "Do not include confidential information, passwords or identity numbers." %}</p>
+{% include "form.html" %}
+{% if booking %}</details>{% endif %}</div>
+<aside><div class="aside">{% icon "messages-square" %}<h2>{% tr "Contact us" %}</h2>
+{% if cfg.email %}<p>{{ cfg.email }}</p>{% endif %}{% if cfg.phone %}<p><a href="tel:{{ cfg.phone }}">{{ cfg.phone }}</a></p>{% endif %}
+{% if cfg.office %}<p>{{ cfg.office|linebreaksbr }}</p>{% endif %}<p>{{ cfg.hours }}</p><p>{{ cfg.locations }}</p>
+{% if cfg.whatsapp %}<a class="textlink" href="https://wa.me/{{ cfg.whatsapp }}?text=Hello%2C%20I%20have%20a%20general%20enquiry." rel="noreferrer">WhatsApp {% icon "arrow-up-right" %}</a>{% endif %}
+{% for link in cfg.social_links.splitlines %}<p><a href="{{ link }}" rel="noreferrer">{{ link }}</a></p>{% endfor %}
+<a class="textlink" href="{{ root }}faq/">{% tr "Common questions" %} {% icon "arrow-right" %}</a>
+<a class="textlink" href="{{ root }}services/">{% tr "Explore services" %} {% icon "arrow-right" %}</a></div></aside>
+</div>{% endblock %}

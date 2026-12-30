@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}{% include 'title.html' %}
+<div class="wrap section split">
+<article class="prose" {% if entry.fallback %}lang="en"{% endif %}>
+{% if entry.image|art %}<img class="portrait" src="{{ entry.image|art }}" alt="{{ entry.image.alt }}">{% endif %}
+{% if entry.kind == 'article' %}<p class="muted">{{ entry.role }} · {{ entry.tags }} · {{ entry.publish_at|date:"j M Y" }} · Revised {{ entry.updated|date:"j M Y" }}{% if author %} · <a href="{{ author.href }}">{{ author.title }}</a>{% endif %}</p>{% endif %}
+{% if entry.role and entry.kind != 'article' %}<h2>{{ entry.role }}{% if entry.location %} · {{ entry.location }}{% endif %}</h2>{% endif %}
+{% if entry.kind == 'advocate' %}<p>{{ entry.qualifications }}<br>{{ entry.experience }}<br>{{ entry.languages }}<br>{{ entry.enrolment }}</p>{% endif %}
+{{ entry.body|structured }}
+{% if entry.kind == 'job' %}{% if entry.deadline %}<p>Applications close {{ entry.deadline|date:"j F Y" }} IST</p>{% endif %}{% if open_job %}<a class="btn" href="{{ entry.href }}apply/">{% tr "Apply now" %} {% icon "arrow-right" %}</a>{% else %}<p>Applications closed</p>{% endif %}{% endif %}
+</article>
+<aside><div class="aside">
+{% if entry.kind != 'job' %}{% icon "scale" %}<h2>{% tr "Book a consultation" %}</h2><p>{{ pages.consultation.summary }}</p>
+<a class="btn" href="{{ root }}consultation/{% if entry.kind == 'service' %}?service={{ entry.slug }}{% elif entry.kind == 'advocate' %}?who={{ entry.slug }}{% endif %}">{% tr "Book consultation" %} {% icon "arrow-up-right" %}</a>
+{% else %}<h2>{{ pages.careers.title }}</h2><a class="textlink" href="{{ root }}careers/">{{ pages.careers.title }} {% icon "arrow-right" %}</a>{% endif %}
+<a class="textlink" href="{{ root }}contact/{% if entry.kind == 'service' %}?service={{ entry.slug }}{% endif %}">{% tr "Send an enquiry" %} {% icon "arrow-right" %}</a></div></aside>
+</div>{% if related %}<section class="wrap shelf"><h2>{% tr "Related information" %}</h2>{% include 'list.html' with items=related %}</section>{% endif %}{% endblock %}

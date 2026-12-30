@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load ui %}{% block content %}{% include 'title.html' %}
+<div class="wrap section">
+<form class="filters">
+<div class="fieldsearch">{% icon "search" %}<input name="q" maxlength="90" value="{{ q }}" aria-label="{% tr 'Search' %}" placeholder="{% if active == 'services' %}{% tr 'Search services' %}{% else %}{% tr 'Search the directory' %}{% endif %}" type="search"></div>
+{% if entry.slug == 'services' or entry.slug == 'knowledge' %}<select name="area" aria-label="{% tr 'Practice areas' %}"><option value="">{% tr "All categories" %}</option>{% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == area %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</select>{% endif %}
+{% if tags %}<select name="tag" aria-label="{% tr 'All topics' %}"><option value="">{% tr "All topics" %}</option>{% for name in tags %}<option {% if tag == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+{% if types %}<select name="type" aria-label="{% tr 'All types' %}"><option value="">{% tr "All types" %}</option>{% for name in types %}<option {% if role == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>{% endif %}
+<button class="btn">{% tr "Search" %} {% icon "arrow-right" %}</button>{% if q or area or role or tag %}<a href="{{ entry.href }}">{% tr "Clear" %}</a>{% endif %}
+</form>
+{% if items %}{% include 'list.html' %}{% if pager.has_other_pages %}<nav class="actions">{% if pager.has_previous %}<a class="btn outline" href="?{{ params }}&page={{ pager.previous_page_number }}">←</a>{% endif %}{{ pager.number }} / {{ pager.paginator.num_pages }}{% if pager.has_next %}<a class="btn outline" href="?{{ params }}&page={{ pager.next_page_number }}">→</a>{% endif %}</nav>{% endif %}
+{% elif not q and not role and entry.slug == 'advocates' %}<div class="empty"><h2>{% tr "No profiles have been published yet." %}</h2><a href="{{ root }}contact/" class="textlink">{% tr "Contact us" %} {% icon "arrow-right" %}</a></div>
+{% elif not q and not role and entry.slug == 'careers' %}<div class="empty"><h2>{% tr "There are no open positions at present." %}</h2><a href="{{ root }}about/" class="textlink">{{ pages.about.title }} {% icon "arrow-right" %}</a></div>
+{% elif q or area or role or tag %}<div class="empty"><h2>{% tr "No results found" %}</h2>{% tr "Try a different search." %}</div>
+{% else %}<div class="actions">{% for c in categories %}<a href="{{ c.href }}" class="textlink">{{ c.title }} {% icon "arrow-right" %}</a>{% endfor %}</div>{% endif %}
+</div>{% endblock %}

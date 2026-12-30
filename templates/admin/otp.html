@@ -1,0 +1,13 @@
+{% extends "admin/login.html" %}
+{% block content %}<h1 class="visually-hidden">Staff sign in</h1>
+<form method="post" action="{{ app_path }}" id="login-form">{% csrf_token %}
+<input type="hidden" name="next" value="{{ next }}">
+{% if form.errors %}<div role="alert">{{ form.non_field_errors }}</div>{% endif %}
+<div class="form-row">{{ form.username.errors }}{{ form.username.label_tag }}{{ form.username }}</div>
+<div class="form-row">{{ form.password.errors }}{{ form.password.label_tag }}{{ form.password }}</div>
+{% if form.get_user %}
+<div class="form-row">{{ form.otp_device.errors }}<label for="id_otp_device">Authenticator</label>{{ form.otp_device }}</div>
+{% endif %}
+<div class="form-row">{{ form.otp_token.errors }}<label for="id_otp_token">Authenticator code</label><input name="otp_token" id="id_otp_token" type="text" inputmode="numeric" autocomplete="one-time-code" required></div>
+<div class="password-reset-link"><a href="{% url 'admin_password_reset' %}">Reset password</a></div>
+<div class="submit-row"><input type="submit" value="Sign in"></div></form>{% endblock %}

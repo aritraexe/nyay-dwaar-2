@@ -1,0 +1,11 @@
+{% extends "admin/base_site.html" %}{% block content %}
+{% if month %}
+<div class="summaryline"><nav><a href="?month={{ prev|date:'Y-m' }}" class="button">← Previous</a><strong>{{ month|date:"F Y" }} · IST</strong><a href="?month={{ after|date:'Y-m' }}" class="button">Next →</a></nav>
+<nav><a class="button" href="../desk/slot/add/">Add slot</a><a class="button" href="../desk/appointment/add/">New appointment</a><a href="../desk/appointment/">List →</a></nav></div>
+<div class="calendar">{% for d,slots in cells.items %}<div class="{% if not slots %}free{% endif %}"><b>{{ d|date:"D j M" }}</b>{% for s,a in slots %}
+{% if a %}<a class="taken" href="../desk/appointment/{{ a.pk }}/change/">{{ s.start|time:"H:i" }} {{ a.reference }} · {{ a.get_status_display }}</a>
+{% else %}<a href="../desk/slot/{{ s.pk }}/change/">{{ s.start|time:"H:i" }} · {% if s.enabled %}{{ s.get_mode_display }}{% else %}Off{% endif %}</a>{% endif %}{% endfor %}</div>{% endfor %}</div>
+{% elif invite %}<form class="panel" method="post">{% csrf_token %}{{ invite.as_p }}<button class="button">Invite</button></form>
+{% else %}<form class="summaryline"><label>From <input name="from" type="date" value="{{ start|date:'Y-m-d' }}"></label><label>To <input name="to" type="date" value="{{ end|date:'Y-m-d' }}"></label><button class="button">Filter</button><button name="csv" value="1" class="button">Download CSV</button></form>
+<div class="workspace">{% for label,data in report.items %}<section class="panel"><h2>{{ label }}</h2>{% for k,n in data %}<p class="row">{{ k|default:"General" }} <strong>{{ n }}</strong></p>{% empty %}No records in range.{% endfor %}</section>{% endfor %}</div>
+{% endif %}{% endblock %}
